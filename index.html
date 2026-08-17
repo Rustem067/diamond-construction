@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIAMOND DAILY</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f4f6f8;
+    color:#172033
+}
+header{
+    background:#111827;
+    color:white;
+    padding:18px 28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.logo{
+    font-size:22px;
+    font-weight:800;
+}
+.logo span{color:#60a5fa}
+.date{
+    color:#cbd5e1;
+    font-size:14px;
+}
+.container{
+    max-width:1500px;
+    margin:auto;
+    padding:25px
+}
+h1{margin:0 0 5px;font-size:27px}
+.subtitle{
+    color:#718096;
+    margin-bottom:25px
+}
+.cards{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:15px;
+    margin-bottom:20px
+}
+.card{
+    background:white;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:18px;
+}
+.label{
+    color:#718096;
+    font-size:12px;
+    margin-bottom:10px
+}
+.value{
+    font-size:28px;
+    font-weight:800
+}
+.green{color:#16a34a}
+.yellow{color:#d97706}
+.red{color:#dc2626}
+
+.panel{
+    background:white;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:20px
+}
+.panel-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px
+}
+.panel-title h2{
+    margin:0;
+    font-size:17px
+}
+
+.blocks{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:10px
+}
+.block{
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+    padding:14px;
+    cursor:pointer;
+    background:#fff;
+    transition:.15s
+}
+.block:hover{
+    transform:translateY(-2px);
+    box-shadow:0 4px 12px #0001
+}
+.block-name{
+    font-weight:700;
+    font-size:14px
+}
+.block-percent{
+    font-size:24px;
+    font-weight:800;
+    margin:8px 0
+}
+.block-status{
+    font-size:11px;
+    font-weight:700
+}
+.status-green{color:#16a34a}
+.status-yellow{color:#d97706}
+.status-red{color:#dc2626}
+
+table{
+    width:100%;
+    border-collapse:collapse
+}
+th,td{
+    padding:12px 10px;
+    border-bottom:1px solid #edf0f2;
+    text-align:left;
+    font-size:13px
+}
+th{
+    color:#718096;
+    font-weight:600
+}
+
+button{
+    border:0;
+    border-radius:8px;
+    padding:10px 15px;
+    cursor:pointer;
+    font-weight:600
+}
+.primary{
+    background:#2563eb;
+    color:white
+}
+.secondary{
+    background:#eef2ff;
+    color:#1d4ed8
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#0008;
+    align-items:center;
+    justify-content:center;
+    z-index:10
+}
+.modal-box{
+    background:white;
+    width:min(650px,94%);
+    max-height:90vh;
+    overflow:auto;
+    border-radius:14px;
+    padding:25px
+}
+.modal-header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px
+}
+.modal-header h2{margin:0}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px
+}
+.form-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px
+}
+.form-group.full{grid-column:1/-1}
+label{
+    font-size:12px;
+    color:#64748b;
+    font-weight:600
+}
+input,select,textarea{
+    width:100%;
+    border:1px solid #d8dee6;
+    border-radius:8px;
+    padding:10px;
+    font-family:inherit
+}
+textarea{min-height:90px}
+.actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:20px
+}
+
+@media(max-width:1100px){
+    .cards{grid-template-columns:repeat(3,1fr)}
+    .blocks{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:700px){
+    header{padding:15px}
+    .container{padding:15px}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .blocks{grid-template-columns:repeat(2,1fr)}
+    .form-grid{grid-template-columns:1fr}
+    .form-group.full{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">DIAMOND <span>DAILY</span></div>
+    <div class="date" id="today"></div>
+</header>
+
+<div class="container">
+
+    <h1>Ежедневный контроль строительства</h1>
+    <div class="subtitle">
+        ЖК DIAMOND · 17 блоков + подземный паркинг
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <div class="label">Общая готовность</div>
+            <div class="value" id="totalPercent">0%</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Выполнено сегодня</div>
+            <div class="value green" id="todayWork">0%</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Людей на объекте</div>
+            <div class="value" id="workers">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Проблемы</div>
+            <div class="value red" id="problems">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Просроченные задачи</div>
+            <div class="value yellow" id="tasks">0</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">
+            <h2>17 блоков + паркинг</h2>
+            <button class="primary" onclick="openModal()">+ Ежедневный отчёт</button>
+        </div>
+
+        <div class="blocks" id="blocks"></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">
+            <h2>Последние записи</h2>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Объект</th>
+                    <th>Работы</th>
+                    <th>Выполнение</th>
+                    <th>Люди</th>
+                    <th>Проблемы</th>
+                </tr>
+            </thead>
+            <tbody id="records"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+
+<div class="modal" id="modal">
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <h2>Ежедневный отчёт</h2>
+            <button onclick="closeModal()">✕</button>
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Дата</label>
+                <input type="date" id="reportDate">
+            </div>
+
+            <div class="form-group">
+                <label>Блок / объект</label>
+                <select id="reportBlock"></select>
+            </div>
+
+            <div class="form-group">
+                <label>Выполнение за день, %</label>
+                <input type="number" id="reportPercent" min="0" max="100" step="0.1">
+            </div>
+
+            <div class="form-group">
+                <label>Количество рабочих</label>
+                <input type="number" id="reportWorkers" min="0">
+            </div>
+
+            <div class="form-group full">
+                <label>Какие работы выполнены?</label>
+                <textarea id="reportWork"
+                placeholder="Например: кладка газоблока 180 м², монтаж колонн 12 шт."></textarea>
+            </div>
+
+            <div class="form-group full">
+                <label>Проблемы / риски</label>
+                <textarea id="reportProblem"
+                placeholder="Если проблем нет — оставьте пустым"></textarea>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button class="secondary" onclick="closeModal()">Отмена</button>
+            <button class="primary" onclick="saveReport()">Сохранить отчёт</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+const objects = [];
+
+for(let i=1;i<=17;i++){
+    objects.push("Блок "+String(i).padStart(2,"0"));
+}
+
+objects.push("Паркинг");
+
+let reports =
+    JSON.parse(localStorage.getItem("diamondReports") || "[]");
+
+document.getElementById("today").innerText =
+    new Date().toLocaleDateString("ru-RU",{
+        day:"2-digit",
+        month:"2-digit",
+        year:"numeric"
+    });
+
+function renderBlocks(){
+
+    const box=document.getElementById("blocks");
+
+    box.innerHTML="";
+
+    objects.forEach((name,index)=>{
+
+        const related=reports.filter(r=>r.block===name);
+
+        const progress=related.length
+            ? Math.min(
+                100,
+                related.reduce((sum,r)=>sum+Number(r.percent),0)
+              )
+            : 0;
+
+        let status="status-green";
+
+        if(progress<40) status="status-yellow";
+        if(progress===0) status="status-red";
+
+        box.innerHTML += `
+            <div class="block" onclick="selectBlock('${name}')">
+                <div class="block-name">${name}</div>
+                <div class="block-percent">${progress.toFixed(1)}%</div>
+                <div class="block-status ${status}">
+                    ${progress===0 ? "Нет данных" :
+                      progress<60 ? "В работе" : "Активное строительство"}
+                </div>
+            </div>
+        `;
+    });
+}
+
+function renderSelect(){
+
+    const select=document.getElementById("reportBlock");
+
+    select.innerHTML="";
+
+    objects.forEach(name=>{
+        select.innerHTML +=
+            `<option value="${name}">${name}</option>`;
+    });
+}
+
+function renderRecords(){
+
+    const tbody=document.getElementById("records");
+
+    tbody.innerHTML="";
+
+    reports
+        .slice()
+        .reverse()
+        .slice(0,15)
+        .forEach(r=>{
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${r.date}</td>
+                    <td><b>${r.block}</b></td>
+                    <td>${r.work || "-"}</td>
+                    <td>${r.percent}%</td>
+                    <td>${r.workers}</td>
+                    <td class="${r.problem ? "red" : "green"}">
+                        ${r.problem ? r.problem : "Нет"}
+                    </td>
+                </tr>
+            `;
+        });
+}
+
+function updateDashboard(){
+
+    const total=reports.reduce(
+        (sum,r)=>sum+Number(r.percent),0
+    );
+
+    document.getElementById("totalPercent").innerText =
+        reports.length
+        ? (total/reports.length).toFixed(1)+"%"
+        : "0%";
+
+    const today=new Date().toISOString().split("T")[0];
+
+    const todayReports=
+        reports.filter(r=>r.date===today);
+
+    const todayWork=
+        todayReports.reduce(
+            (sum,r)=>sum+Number(r.percent),0
+        );
+
+    const workers=
+        todayReports.reduce(
+            (sum,r)=>sum+Number(r.workers),0
+        );
+
+    const problems=
+        todayReports.filter(r=>r.problem).length;
+
+    document.getElementById("todayWork").innerText =
+        todayWork.toFixed(1)+"%";
+
+    document.getElementById("workers").innerText =
+        workers;
+
+    document.getElementById("problems").innerText =
+        problems;
+
+    document.getElementById("tasks").innerText =
+        reports.filter(r=>r.problem).length;
+}
+
+function openModal(){
+
+    document.getElementById("modal").style.display="flex";
+
+    document.getElementById("reportDate").value =
+        new Date().toISOString().split("T")[0];
+}
+
+function closeModal(){
+
+    document.getElementById("modal").style.display="none";
+}
+
+function selectBlock(name){
+
+    openModal();
+
+    document.getElementById("reportBlock").value=name;
+}
+
+function saveReport(){
+
+    const report={
+
+        date:document.getElementById("reportDate").value,
+
+        block:document.getElementById("reportBlock").value,
+
+        percent:Number(
+            document.getElementById("reportPercent").value || 0
+        ),
+
+        workers:Number(
+            document.getElementById("reportWorkers").value || 0
+        ),
+
+        work:
+            document.getElementById("reportWork").value,
+
+        problem:
+            document.getElementById("reportProblem").value
+    };
+
+    reports.push(report);
+
+    localStorage.setItem(
+        "diamondReports",
+        JSON.stringify(reports)
+    );
+
+    closeModal();
+
+    renderBlocks();
+    renderRecords();
+    updateDashboard();
+
+    document.getElementById("reportPercent").value="";
+    document.getElementById("reportWorkers").value="";
+    document.getElementById("reportWork").value="";
+    document.getElementById("reportProblem").value="";
+}
+
+renderSelect();
+renderBlocks();
+renderRecords();
+updateDashboard();
+
+</script>
+
+</body>
+</html>
